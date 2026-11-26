@@ -1,0 +1,389 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{url}
+\usepackage[hidelinks,pdfauthor={Robert Leshner},pdftitle={Counting three-check qutrit stabilizer codes of distance two}]{hyperref}
+\urlstyle{same}
+\AddToHook{env/thebibliography/begin}{\raggedright}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbf F_3}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\ASL}{\mathrm{ASL}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\cliff}{local Clifford operations and site permutations}
+\setlength{\emergencystretch}{1.2em}
+\setlength{\parindent}{1.2em}
+\raggedbottom
+\title{Counting three-check qutrit stabilizer codes\\of distance two}
+\author{Robert Leshner}
+\date{November 26, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+We count the equivalence classes of qutrit stabilizer codes with three independent
+checks that recover from the erasure of any one known site. Equivalence allows
+independent Clifford operations on the sites and permutations of the sites.
+For every length $n\ge4$, the pure classes correspond to determinant-one
+orbits of zero-sum multisets of nonzero vectors in $\F^3$ occupying at
+least two lines through zero. Each remaining class has
+one fixed qutrit and is determined by a pair of sign multiplicities. This
+classification gives an explicit rational generating function for the number
+of $[[n,n-3,2]]_3$ stabilizer codes. Its coefficients form a quasipolynomial of degree
+25 and least quasiperiod 936. We obtain eight classes at length five and
+12,888 at length twelve. A Lean formalization proves the classification and
+the all-length orbit-counting identity in the symplectic stabilizer model.
+\end{abstract}
+
+\section{Introduction}
+How many distinct ways can five qutrits encode two logical qutrits so that
+losing any one of the five is correctable? The answer is eight. Seven codes
+use all five sites without fixing a single qutrit. The eighth appends a fixed
+qutrit to a four-site code. The distinction persists at every length and
+accounts for the correction term in the formula below.
+
+Write $C_n$ for the number of $[[n,n-3,2]]_3$ stabilizer codes up to \cliff.
+For $n\ge4$, these are precisely the three-check qutrit codes that correct
+one known erasure. Let $V=\F^3$, let $A_n$ count the $\SL_3(\F)$-orbits
+of size-$n$ multisets of nonzero vectors of $V$ whose sum is zero, and set
+\[
+ s_m=\#\{(b,j)\in\mathbb Z_{\ge0}^2:2b+3j=m\}.
+\]
+Our classification gives the identity
+\begin{equation}\label{eq:main}
+                 C_n=A_n-s_n+s_{n-1}\qquad(n\ge4).
+\end{equation}
+The subtraction discards collinear configurations, which would make three
+checks dependent. The addition restores the codes with a fixed qutrit.
+Section~\ref{sec:affine} evaluates $A_n$ from the cycle types of one group
+acting on 27 points, independently of the length.
+
+Ball, G\"unay, Simoens and Vilar give a graph description of prime-dimensional
+stabilizer codes and use it to enumerate equivalence classes at small
+parameters~\cite{ball2026}. Their Table~4 includes the four classes at
+$[[4,1,2]]_3$. At five sites their table fixes one encoded qutrit, whereas
+the three-check family encodes two. Individual five-site examples were
+already known~\cite[Example~1]{gundersen}. Earlier all-length formulas count labeled
+isotropic subspaces across all distances~\cite[Theorem~20]{gross}.
+Here we impose the erasure condition and count each physical equivalence
+class once. We found no earlier statement of the all-length count for this
+family.
+
+\section{The stabilizer model}\label{sec:model}
+Represent a phase-free Pauli on $n$ qutrits by $u=((x_i,z_i))_{i=1}^n$
+in $(\F^2)^n$. Its weight is the number of sites with $(x_i,z_i)\ne0$.
+The commutator is determined by the alternating form
+\[
+   \langle u,u'\rangle=\sum_{i=1}^n(x_i z'_i-z_i x'_i).
+\]
+Three independent commuting checks span a three-dimensional totally
+isotropic subspace $S$. Their common eigenspace encodes $n-3$ qutrits.
+Two choices of eigenvalues differ by a character of $S$. Every such character
+is induced by pairing with an ambient Pauli, since any linear functional on
+$S$ extends to the ambient space and the ambient form is nondegenerate.
+Conjugating by that tensor product of single-site Paulis therefore identifies
+the choices. Changing a basis of $S$ changes only its presentation. The
+remaining equivalences act by $\SL_2(\F)$ independently on each coordinate
+pair and by permutations of the sites~\cite{ketkar2006,pllaha,ball2026}.
+
+The nontrivial logical Pauli labels form $S^\perp\setminus S$. The
+erasure criterion says precisely that this set contains no vector of weight
+one. Indeed, the local Paulis span all operators on the erased site.
+A Pauli outside $S^\perp$ compresses to zero on the code, an element of
+$S$ acts as a scalar, and an element of $S^\perp\setminus S$ has a
+noncommuting partner in the nondegenerate quotient $S^\perp/S$. The
+criterion now follows from the quantum error correction conditions
+of Knill and Laflamme~\cite{knill}. Thus recovery gives distance at least
+two. The quantum Singleton bound $2(d-1)\le n-k=3$ gives distance
+exactly two~\cite{rains1999}. We call a distance-two code \emph{pure} if
+its stabilizer contains no weight-one vector.
+
+\section{Classification and proof of the counting identity}\label{sec:class}
+Choose three generating rows for $S$. At site $i$ the two columns of the
+resulting matrix form a block $B_i=(a_i,b_i)$, with $a_i,b_i\in V$.
+The syndrome of a Pauli supported at that site with labels $(x,z)$ is
+$za_i-xb_i$. Hence the pure erasure-correcting codes are exactly those
+isotropic, full-row-rank matrices for which every block has rank two.
+
+\begin{theorem}\label{thm:classification}
+For $n\ge4$ the pure classes are in bijection with the
+$\SL_3(\F)$-orbits of zero-sum multisets of $n$ nonzero vectors in $V$
+that occupy at least two lines through zero. Each other class has a unique
+fixed site. Its complete invariant is an unordered pair of nonnegative
+multiplicities $\{a,b\}$ with $a+b=n-1$ and $a-b\equiv0\pmod3$.
+\end{theorem}
+
+\begin{proof}
+For a rank-two block put $w_i=a_i\times b_i$. Its three entries are the
+signed $2\times2$ minors of $B_i$. Summing them over the sites gives the
+three pairwise row commutators, up to their ordering and signs. Thus
+isotropy is equivalent to $\sum_i w_i=0$. The column plane of $B_i$ is
+the kernel of the ordinary linear functional $v\mapsto w_i\cdot v$.
+Conversely every nonzero $w$ occurs. Choose a basis for its kernel and
+rescale one basis vector until the cross product is $w$. Two bases with
+the same cross product differ by right multiplication by a determinant-one
+matrix, precisely an allowed operation at the site. Finally, the full
+matrix has rank three exactly when two column planes differ, or
+equivalently when the normals occupy at least two lines.
+
+A common row-basis change $M\in\GL_3(\F)$ acts by
+\[
+    (Ma_i)\times(Mb_i)=\det(M)M^{-T}w_i.
+\]
+The determinant of this action is $\det(M)^2=1$ in $\F$. Every
+$H\in\SL_3(\F)$ arises by taking $M=H^{-T}$. A site permutation forgets
+the order of the list. These observations both reconstruct a code from
+each admissible multiset and characterize when two reconstructions are
+equivalent.
+
+Now let $S$ contain a weight-one check. Move its site to the end and take
+the check to $Z$ by a local Clifford. Commutation forces all other checks
+to have only $Z$ components there, which row operations can clear. This
+splits off one fixed qutrit and leaves a two-check code on $n-1$ sites that
+still corrects one erasure. A second fixed site would leave one check on
+$n-2\ge2$ sites encoding $n-3\ge1$ qutrits. That factor would have
+distance at least two, contradicting the quantum Singleton bound. Hence the
+fixed site is unique. On the remaining sites every $2\times2$ block is
+invertible, since a singular block admits a commuting one-site Pauli,
+which the erasure condition would force into the stabilizer.
+
+Let $\delta_i\in\{1,-1\}$ be the determinants of these invertible
+blocks. The two remaining rows commute exactly when $\sum_i\delta_i=0$.
+At a site, equal determinants are equivalent under right multiplication
+by $\SL_2(\F)$. A common change of the two-row basis can reverse all
+signs at once, and the sites can be reordered. Conversely every permitted
+sign list is realized by blocks $\operatorname{diag}(1,\delta_i)$.
+Invertibility prevents a weight-one logical Pauli on any site of the
+two-check factor, so adjoining the fixed qutrit produces an eligible code.
+The unique fixed site must be preserved under any equivalence up to its
+permutation, so equivalence of these factors is also necessary. The
+unordered counts of the two signs give exactly the stated invariant.
+\end{proof}
+
+The group $\SL_3(\F)$ is transitive on lines and can reverse either
+chosen generator of a line. For example, one may reverse a complementary
+basis vector at the same time. Collinear zero-sum multisets therefore
+have the same sign invariant at length $n$. Ordering the two
+multiplicities as $a\ge b$ gives $a=b+3j$, so their number at length
+$m$ is $s_m$. The pure and fixed-site counts of Theorem~\ref{thm:classification}
+are consequently $A_n-s_n$ and $s_{n-1}$, proving~\eqref{eq:main}.
+In particular,
+\begin{equation}\label{eq:sign}
+               \sum_{m\ge0}s_m t^m=\frac{1}{(1-t^2)(1-t^3)}.
+\end{equation}
+
+Geometric descriptions of quantum codes by zero sums of Grassmann
+coordinates already appear over a binary base field in Glynn, Gulliver,
+Maks and Gupta~\cite[Theorem~9.15]{glynn}. In odd characteristic the
+orientation retained by $w_i$ matters~\cite{ballgeometry,ball2026}.
+Broughton and Wootton study spanning zero-sum columns up to the full
+linear group in their work on surface automorphisms~\cite[\S4]{broughton}.
+On a plane, every invertible map extends to a determinant-one map of
+$V$ by choosing its action on a complementary line. This explains why
+the planar branch agrees with Weaver's orbit count~\cite{weaver}.
+The one-dimensional sign count also occurs in earlier work of Carvacho
+and Weaver~\cite[eq.~(26)]{carvacho}. The existence of a two-check
+distance-two qutrit code at every length $m\ge2$ was established by
+Grassl and Roetteler~\cite[Theorem~12]{grassl2015}.
+
+\section{An explicit generating function}\label{sec:affine}
+Let $G=V\rtimes\SL_3(\F)$ act on the 27 points of $V$ by
+$v\mapsto Mv+b$. Its order is $27\cdot 5616=151632$, since
+$|\GL_3(\F)|=(27-1)(27-3)(27-9)$ and the determinant has two values.
+For $g\in G$, write $\mathcal C(g)$ for the cycles of this permutation.
+\begin{theorem}\label{thm:series}
+For each $n\ge4$ the number of inequivalent $[[n,n-3,2]]_3$ stabilizer codes is
+\begin{equation}\label{eq:series}
+ C_n=[t^n]\left(
+ \frac{1-t}{151632}\sum_{g\in G}
+       \prod_{D\in\mathcal C(g)}\frac{1}{1-t^{|D|}}
+       -\frac{1-t}{(1-t^2)(1-t^3)}\right).
+\end{equation}
+Table~\ref{tab:cycles} reduces the group sum to twelve terms.
+\end{theorem}
+
+\begin{proof}
+Let $E$ be the complex permutation representation with basis $(e_v)_{v\in V}$.
+On the symmetric algebra of $E$, a degree-$n$ monomial is fixed by $g$
+precisely when its exponent is constant on each cycle of $g$. The generating
+function of its traces is thus $\prod_D (1-t^{|D|})^{-1}$. Averaging these
+traces gives the dimension of the invariants in each degree, the permutation
+case of Molien's formula~\cite{stanley}.
+
+For the translation subgroup, the connection between regular-representation
+invariants and zero-sum multisets is classical~\cite{han}. To retain the
+linear group action as well, fix a primitive cube root of unity $\omega$
+and use the Fourier basis $f_w=\sum_{v\in V}\omega^{-w\cdot v}e_v$.
+Translation by $b$ multiplies $f_w$ by $\omega^{w\cdot b}$, and
+$M$ sends $f_w$ to $f_{M^{-T}w}$. The line spanned by $f_0$ is trivial.
+In the symmetric algebra on the other 26 basis vectors, a monomial
+$\prod_{w\ne0}f_w^{m_w}$ is invariant under every translation precisely
+when $\sum_{w\ne0}m_w w=0$. The linear subgroup permutes those monomials
+through all of $\SL_3(\F)$, so their orbit sums give an invariant basis.
+In degree $n$ its cardinality is exactly $A_n$. Adjoining the trivial
+variable $f_0$ multiplies the series by $(1-t)^{-1}$, which explains the
+factor $1-t$ in~\eqref{eq:series}. Equations~\eqref{eq:main}
+and~\eqref{eq:sign} give the remaining term.
+\end{proof}
+
+\begin{table}[htbp]
+\centering
+\caption{Cycle types of the special affine group on $\F^3$.
+An entry $d^j$ denotes $j$ cycles of length $d$.}\label{tab:cycles}
+\begin{tabular}{@{}lr@{\hspace{3em}}lr@{}}
+\toprule
+Cycle type & Elements & Cycle type & Elements \\
+\midrule
+$1^{27}$ & 1 & $1^3\,2^3\,6^3$ & 8,424 \\
+$1^9\,3^6$ & 312 & $1\,2\,8^3$ & 37,908 \\
+$1^3\,2^{12}$ & 1,053 & $3\,6^4$ & 18,954 \\
+$1^3\,3^8$ & 5,616 & $1\,13^2$ & 46,656 \\
+$1^3\,4^6$ & 6,318 & $9^3$ & 11,232 \\
+$3^9$ & 2,522 & $3\,12^2$ & 12,636 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The 22 conjugacy classes in LMFDB record 27T1426 give
+Table~\ref{tab:cycles} upon grouping classes by cycle type~\cite{lmfdb}.
+For example, four classes of size 11,664 have type $1\,13^2$.
+The same data follow from Fripertinger's cycle index for the full affine
+group~\cite{fripertinger}. On the 27 points, translations and elementary
+transvections have order three and act by even permutations. They generate
+$G$. The map $(x,y,z)\mapsto(-x,y,z)$ is a product of nine transpositions.
+Thus the even part of the full affine group is exactly $G$, and the
+normalized frequencies of its cycle types double on restriction to $G$.
+
+\begin{corollary}\label{cor:growth}
+For $n\ge4$, $C_n$ is a quasipolynomial of degree 25 with least
+quasiperiod 936. Every residue-class polynomial has leading coefficient
+$1/(151632\cdot25!)$.
+\end{corollary}
+\begin{proof}
+The rational function in~\eqref{eq:series} is proper. All its poles
+are roots of unity of order dividing $936=\operatorname{lcm}(8,9,13)$,
+as is seen from Table~\ref{tab:cycles} and~\eqref{eq:sign}.
+Only the identity contributes a pole of order 26 at $1$, with term
+$1/(151632(1-t)^{26})$. Every other cycle type has fewer than 26 cycles,
+so every other contribution has strictly smaller pole order. Partial
+fractions give polynomial coefficients on each residue class modulo 936
+and the asserted leading term. At a primitive root of order 8, 9, or 13,
+respectively, only the type $1\,2\,8^3$, $9^3$, or $1\,13^2$ is singular.
+Each pole survives with nonzero coefficient. A quasipolynomial of period
+$q$ can have poles only at $q$th roots of unity, even after changing
+finitely many initial terms. Hence every quasiperiod is divisible by all
+three orders.
+\end{proof}
+
+\section{Small lengths and verification}\label{sec:verification}
+Table~\ref{tab:counts} gives the two parts of~\eqref{eq:main}
+separately. The decrease in the fixed-site column from seven to eight
+sites illustrates the dependence of $s_m$ on $m$ modulo six.
+
+\begin{table}[htbp]
+\centering
+\caption{Equivalence classes by length. The number of encoded qutrits is
+$k=n-3$.}\label{tab:counts}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Length $n$ & Encoded $k$ & Pure & Fixed site & Total $C_n$ \\
+\midrule
+4 & 1 & 3 & 1 & 4 \\
+5 & 2 & 7 & 1 & 8 \\
+6 & 3 & 21 & 1 & 22 \\
+7 & 4 & 49 & 2 & 51 \\
+8 & 5 & 151 & 1 & 152 \\
+9 & 6 & 456 & 2 & 458 \\
+10 & 7 & 1,417 & 2 & 1,419 \\
+11 & 8 & 4,312 & 2 & 4,314 \\
+12 & 9 & 12,886 & 2 & 12,888 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The eight five-site codes.}
+Four pure classes have normals spanning a plane, as also tabulated by
+Weaver~\cite[Table~7.1]{weaver}. For any basis $a,b$ of that plane,
+four representatives are
+\[
+\begin{array}{ll}
+\{a,a,a,b,-b\}, & \{a,a,-a,b,-a-b\},\\
+\{a,a,b,b,a+b\}, & \{a,-a,b,b+a,b-a\}.
+\end{array}
+\]
+They occupy the lines through zero with respective multiplicities $(3,2)$,
+$(3,1,1)$, $(2,2,1)$ and $(2,1,1,1)$, so they lie in different orbits.
+Every such plane is equivalent to any other under $\SL_3(\F)$.
+
+There are three further pure classes.
+To see this, order the five normals and form the surjective map
+$W:\F^5\to V$ with these columns. Its two-dimensional kernel contains
+$\mathbf 1=(1,1,1,1,1)$, so it is $\langle\mathbf 1,u\rangle$ for a
+nonconstant $u$.
+Replacing $u$ by $cu+d\mathbf 1$ with $c\ne0$ permits every permutation
+of the three field symbols. Up to permutations of the coordinates, the
+kernel is determined by the sizes of the nonempty fibers of $u$. A
+zero column occurs exactly when four coordinates of $u$ agree. Thus the
+fiber sizes are $(3,2)$, $(3,1,1)$, or $(2,2,1)$. Each kernel gives one
+orbit under changes of output basis. A transposition within a repeated
+fiber fixes the kernel pointwise and has determinant $-1$ on the quotient,
+so each orbit remains a single orbit under $\SL_3(\F)$. The eighth code
+has a fixed qutrit. Its four remaining block determinants comprise two
+positive and two negative signs.
+
+\paragraph{Independent computations.}
+One implementation averages directly over the 5,616 elements of
+$\SL_3(\F)$. For a matrix $M$, let $D$ run through its cycles on the
+26 nonzero vectors, and write $v_D=\sum_{w\in D}w$. A fixed multiset
+has one common multiplicity $m_D$ on each cycle. Burnside's lemma gives
+\[
+ A_n=\frac{1}{5616}\sum_{M\in\SL_3(\F)}
+ \#\left\{(m_D)_D:\ m_D\ge0,\quad
+        \sum_D |D|m_D=n,\quad \sum_D m_D v_D=0\right\},
+\]
+where the multiplicities are integers and the last sum takes values in
+$V$. A second implementation enumerates the affine permutations,
+groups them by cycle type, and extracts the coefficients
+of~\eqref{eq:series}. The two computations agree on both columns for
+every $4\le n\le50$. As a separate check at $n=5$, every isotropic
+three-space extends to a maximal isotropic five-space. Enumerating the
+1,210 three-dimensional subspaces of each of the 13 parent states in
+Danielsen's five-qutrit catalog gives 15,730 incidences. Of these, 3,953
+satisfy the erasure criterion and give the same eight equivalence
+classes~\cite{danielsen2009,danielsen2011}.
+
+\paragraph{Scope of the formalization.}
+The accompanying Lean~4.24.0 project proves Theorem~\ref{thm:classification},
+the exact-distance statement, and~\eqref{eq:main} in the symplectic
+stabilizer model. Its all-length theorem
+\texttt{Collinear.corrected\_physical\_count} uses Burnside's
+lemma for the actual determinant-one matrix group. The five-site theorem
+\texttt{Classification.exactly\_eight} exhibits a bijection with eight
+explicit representatives. For Table~\ref{tab:counts},
+\texttt{AffineCoefficients.through\_twelve} checks the arithmetic in the
+Lean kernel given the twelve frequencies of Table~\ref{tab:cycles}.
+The connection to physical recovery, the Fourier argument in
+Theorem~\ref{thm:series}, and the quasiperiod proof are given in this
+paper. The affine cycle frequencies are checked by enumeration and
+against the published group data.
+
+\paragraph{Reproduction.}
+From the root of the accompanying project, \texttt{lake build} checks
+the formalization. Run \texttt{python3 -B affine\_series.py --max-sites 50}
+to compare the two all-length computations, and
+\texttt{python3 -B check\_danielsen.py} to reproduce the catalog check.
+The file \texttt{representatives.json} records a generator matrix and a
+minimum-weight logical Pauli for each five-site class.
+
+\section*{Author's AI disclosure}
+All work presented in this paper was completed by OpenAI Astra 6.2.
+This includes the literature search, derivation of the
+results, mathematical proofs, computational enumeration, Lean formalization,
+verification runs, and writing of the manuscript.
+
+\bibliographystyle{abbrvurl}
+\bibliography{references}
+\end{document}

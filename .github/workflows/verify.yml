@@ -1,0 +1,33 @@
+name: Verify paper results
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: proof
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the Lean proofs
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          lake-package-directory: proof
+          auto-config: "false"
+          build: "true"
+          use-github-cache: "false"
+      - name: Verify the five-site orbit partition
+        run: lake exe checkCensus
+      - name: Reproduce the five-site census and the table through twelve
+        run: |
+          python3 -B census.py
+          python3 -B affine_series.py --max-sites 12

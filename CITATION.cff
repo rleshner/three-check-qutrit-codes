@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying paper when using this result or its proof."
+title: "Counting three-check qutrit stabilizer codes of distance two"
+authors:
+  - family-names: Leshner
+    given-names: Robert
+repository-code: "https://github.com/rleshner/three-check-qutrit-codes"
+preferred-citation:
+  type: unpublished
+  title: "Counting three-check qutrit stabilizer codes of distance two"
+  authors:
+    - family-names: Leshner
+      given-names: Robert
+  year: 2026
+  url: "https://github.com/rleshner/three-check-qutrit-codes/blob/main/paper/three-check-qutrit-codes.pdf"

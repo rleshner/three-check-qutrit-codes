@@ -1,0 +1,10 @@
+name = "FiveQutritCodes"
+version = "0.1.0"
+defaultTargets = ["FiveQutritCodes"]
+
+[[lean_lib]]
+name = "FiveQutritCodes"
+
+[[lean_exe]]
+name = "checkCensus"
+root = "CheckCensus"
